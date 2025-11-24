@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1><i class="fas fa-chart-line"></i> Analysis Result</h1>
+
+<div class="grid">
+    <div class="card">
+        <h2><i class="fas fa-star"></i> Resume Score</h2>
+        <p class="big-number">{{ resume_score }}/100</p>
+        <p>
+            {% if resume_score >= 80 %}
+                <span style="color: #28a745;">✅</span> Excellent resume strength
+            {% elif resume_score >= 60 %}
+                <span style="color: #ffc107;">⚠️</span> Good base, can be improved
+            {% else %}
+                <span style="color: #dc3545;">❌</span> Needs significant improvement
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="card">
+        <h2><i class="fas fa-bullseye"></i> Job Match Score</h2>
+        {% if match_score is not none %}
+            <p class="big-number">{{ match_score }}%</p>
+            <p>
+                {% if match_score >= 80 %}
+                    <span style="color: #28a745;">✅</span> Strong match with the job description
+                {% elif match_score >= 60 %}
+                    <span style="color: #ffc107;">⚠️</span> Decent match, consider tuning keywords
+                {% else %}
+                    <span style="color: #dc3545;">❌</span> Low match – customize your resume for this role
+                {% endif %}
+            </p>
+        {% else %}
+            <span style="color: #6c757d;">ℹ️</span> No job description was provided.
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <h2><i class="fas fa-info-circle"></i> Extracted Information</h2>
+    <p><i class="fas fa-envelope"></i> <b>Email:</b> {{ parsed.email or "Not found" }}</p>
+    <p><i class="fas fa-phone"></i> <b>Phone:</b> {{ parsed.phone or "Not found" }}</p>
+
+    <h3><i class="fas fa-tools"></i> Skills Detected</h3>
+    {% if parsed.skills %}
+        <ul class="tags">
+        {% for skill in parsed.skills %}
+            <li><i class="fas fa-code"></i> {{ skill }}</li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p><i class="fas fa-question-circle"></i> No known skills detected.</p>
+    {% endif %}
+
+    <h3><i class="fas fa-graduation-cap"></i> Education (Detected Lines)</h3>
+    {% if parsed.education %}
+        <ul>
+        {% for e in parsed.education %}
+            <li><i class="fas fa-university"></i> {{ e }}</li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p><i class="fas fa-question-circle"></i> No education lines detected based on simple rules.</p>
+    {% endif %}
+
+    <h3><i class="fas fa-project-diagram"></i> Projects (Detected Lines)</h3>
+    {% if parsed.projects %}
+        <ul>
+        {% for p in parsed.projects %}
+            <li><i class="fas fa-folder-open"></i> {{ p }}</li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p><i class="fas fa-question-circle"></i> No project lines detected based on simple rules.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2><i class="fas fa-lightbulb"></i> Suggestions to Improve</h2>
+    <ul>
+    {% for s in suggestions %}
+        <li><i class="fas fa-arrow-right"></i> {{ s }}</li>
+    {% endfor %}
+    </ul>
+</div>
+
+<div class="card">
+    <h2><i class="fas fa-eye"></i> Resume Text Preview</h2>
+    <pre class="preview">{{ preview_text }}</pre>
+</div>
+
+<a href="{{ url_for('index') }}" class="button-back"><i class="fas fa-arrow-left"></i> Analyze Another Resume</a>
+
+{% endblock %}
